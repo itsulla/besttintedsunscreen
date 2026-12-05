@@ -1,0 +1,29 @@
+---
+import type { RelatedLink } from "../data/related.ts";
+
+interface Props {
+  links: RelatedLink[];
+  heading?: string;
+}
+
+const { links, heading = "Compare next" } = Astro.props;
+---
+
+{links.length > 0 && (
+  <nav class="not-prose mx-auto mt-16 max-w-page px-5 md:px-8" aria-labelledby="compare-next-heading">
+    <p id="compare-next-heading" class="eyebrow mb-5">{heading}</p>
+    <ul class="grid gap-4 border-t border-ink-900/20 pt-6 md:grid-cols-3">
+      {links.map((link) => (
+        <li>
+          <a href={link.href} class="group flex h-full flex-col justify-between gap-6 rounded-[1.25rem] border border-ink-900/15 bg-cream-50 p-5 transition-colors hover:border-sun-600">
+            <span>
+              <span class="block text-[9px] font-bold uppercase tracking-[0.16em] text-sun-700">{link.kicker}</span>
+              <span class="mt-2 block font-display text-2xl leading-[1.02] tracking-[-0.03em] text-ink-900 group-hover:text-sun-700">{link.title}</span>
+            </span>
+            <span class="interactive-arrow text-right text-lg text-ink-900" aria-hidden="true">→</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </nav>
+)}

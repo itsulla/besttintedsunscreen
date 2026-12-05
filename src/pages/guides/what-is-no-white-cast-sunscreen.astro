@@ -1,5 +1,6 @@
 ---
 import Article from "../../layouts/Article.astro";
+import { relatedForGuide } from "../../data/related.ts";
 import AffiliateButton from "../../components/AffiliateButton.astro";
 import NewsletterSignup from "../../components/NewsletterSignup.astro";
 import Breadcrumbs from "../../components/Breadcrumbs.astro";
@@ -23,6 +24,7 @@ const articleData = articleSchema({
 ---
 
 <Article
+  compareNext={relatedForGuide("what-is-no-white-cast-sunscreen")}
   title={title}
   description={description}
   eyebrow="Guide · Beginners"

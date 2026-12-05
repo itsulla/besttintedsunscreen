@@ -1,0 +1,8 @@
+---
+import ComparisonArticle from "../../components/ComparisonArticle.astro";
+import { getComparison } from "../../data/comparisons.ts";
+
+const comparison = getComparison("merit-vs-live-tinted")!;
+---
+
+<ComparisonArticle comparison={comparison} withholdShadesFor={["merit-the-uniform-tinted-mineral"]} omitBestFit />

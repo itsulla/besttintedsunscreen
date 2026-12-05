@@ -1,5 +1,6 @@
 ---
 import Article from "../../layouts/Article.astro";
+import { relatedForGuide } from "../../data/related.ts";
 import AffiliateButton from "../../components/AffiliateButton.astro";
 import NewsletterSignup from "../../components/NewsletterSignup.astro";
 import Breadcrumbs from "../../components/Breadcrumbs.astro";
@@ -8,9 +9,9 @@ import { AFFILIATE } from "../../data/affiliate.ts";
 import { articleSchema } from "../../lib/schema.ts";
 
 const title =
-  "Best Korean Sunscreen Australia 2026 — Where to Buy, What to Pick";
+  "Best Korean Tinted Sunscreen Australia 2026 — Where to Buy, What to Pick";
 const description =
-  "The best Korean and tinted mineral sunscreens you can actually buy in Australia in 2026. Chemist Warehouse, Mecca, Adore Beauty and direct imports — plus what's actually TGA listed.";
+  "Best Korean tinted sunscreens and tinted mineral SPF picks you can actually buy in Australia in 2026. Chemist Warehouse, Mecca, Adore Beauty and direct imports — plus what's actually TGA listed.";
 
 const articleData = articleSchema({
   headline: title,
@@ -23,6 +24,7 @@ const articleData = articleSchema({
 ---
 
 <Article
+  compareNext={relatedForGuide("best-korean-sunscreen-australia")}
   title={title}
   description={description}
   eyebrow="Guide · Australia"

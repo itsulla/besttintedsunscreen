@@ -1,0 +1,97 @@
+---
+import Article from "../layouts/Article.astro";
+import Breadcrumbs from "./Breadcrumbs.astro";
+import Schema from "./Schema.astro";
+import ComparisonFacts from "./ComparisonFacts.astro";
+import ComparisonMerchants from "./ComparisonMerchants.astro";
+import NewsletterSignup from "./NewsletterSignup.astro";
+import { articleSchema } from "../lib/schema.ts";
+import { relatedForComparison } from "../data/related.ts";
+import { getComparisonFacts, getComparisonPath } from "../data/comparisons.ts";
+import type { ComparisonDefinition } from "../data/comparisons.ts";
+
+interface Props {
+  comparison: ComparisonDefinition;
+  // Product ids whose brand-listed shade count is withheld because pages on this site disagree.
+  withholdShadesFor?: string[];
+  // Drop the marketing "best-fit shorthand" wording and use finish/SPF wording in the choice list.
+  omitBestFit?: boolean;
+}
+
+const { comparison, withholdShadesFor = [], omitBestFit = false } = Astro.props;
+const a = getComparisonFacts(comparison.productA);
+const b = getComparisonFacts(comparison.productB);
+const path = getComparisonPath(comparison);
+const description = `${comparison.summary} Facts resolve from the canonical product and evidence registries.`;
+const withheld = (id: string) => withholdShadesFor.includes(id);
+const articleData = articleSchema({
+  headline: comparison.title,
+  description,
+  image: a.image ?? b.image ?? "",
+  url: path,
+  datePublished: comparison.datePublished,
+  dateModified: comparison.dateModified,
+  articleSection: "Evidence comparison",
+});
+---
+
+<Article title={comparison.title} description={description} eyebrow="Evidence comparison" published={comparison.dateModified} readTime="4 min" heroTitle={comparison.title} compareNext={relatedForComparison(comparison.slug, comparison.productA, comparison.productB)}>
+  <Schema data={articleData} />
+  <Breadcrumbs items={[{ name: "Compare", path: "/compare/" }, { name: comparison.title, path }]} />
+
+  <p class="not-prose my-6 text-[11px] font-semibold leading-relaxed text-ink-500">Affiliate disclosure: retailer links on this page may earn us a commission at no extra cost to you. <a href="/disclosure/" class="underline underline-offset-4 hover:text-sun-700">How our affiliate model works</a>.</p>
+
+  <div class="not-prose my-8 rounded-xl border border-sun-600/25 bg-sun-50 p-5 text-sm leading-relaxed text-ink-700">
+    <strong class="text-ink-900">Evidence boundary:</strong> both products are currently community dossiers. The table below contains canonical product facts{withholdShadesFor.length ? "" : " and brand-listed shade counts"}, not a claim that Best Tinted Sunscreen completed a side-by-side wear test.
+  </div>
+
+  <p>{comparison.summary}</p>
+
+  <div class="not-prose my-8 grid gap-4 md:grid-cols-2">
+    {[a, b].map((product, index) => (
+      <a href={product.reviewPath} class="group overflow-hidden rounded-[1.25rem] border border-ink-900/15 bg-cream-50">
+        <div class="relative flex min-h-[300px] items-center justify-center overflow-hidden" style={`background:${product.color}`}>
+          <span class="absolute left-5 top-4 font-display text-6xl text-ink-900/15">{index === 0 ? "A" : "B"}</span>
+          {product.image && <img src={product.image} alt={`${product.brand} ${product.name}`} width="220" height="300" class="h-64 w-44 object-contain drop-shadow-xl transition-transform group-hover:-translate-y-2" />}
+        </div>
+        <div class="p-6"><p class="text-[9px] font-bold uppercase tracking-[0.14em] text-sun-700">{product.brand}</p><h2 class="mt-2 font-display text-3xl leading-none text-ink-900">{product.name}</h2><p class="mt-4 text-sm text-ink-600">{product.spf} · {product.finish} · {withheld(product.id) ? "tinted" : product.shadeCount ? `${product.shadeCount} brand-listed shades` : "untinted"}</p><span class="mt-5 inline-flex text-[10px] font-bold uppercase tracking-[0.12em] text-sun-700">Open evidence dossier →</span></div>
+      </a>
+    ))}
+  </div>
+
+  <h2>Canonical side-by-side facts</h2>
+  <ComparisonFacts a={a} b={b} withholdShadesFor={withholdShadesFor} omitBestFit={omitBestFit} />
+  {withholdShadesFor.length > 0 && <p class="text-sm text-ink-600">Shade count is not compared on this page: pages on this site give different counts for one of these products, so no figure is shown for it.</p>}
+
+  <h2>How to make the choice</h2>
+  <ul>
+    {omitBestFit ? (
+      <>
+        <li><strong>Choose {a.brand} {a.name}</strong> when its {a.finish.toLowerCase()} finish and {a.spf} label are what you are after.</li>
+        <li><strong>Choose {b.brand} {b.name}</strong> when its {b.finish.toLowerCase()} finish and {b.spf} label are what you are after.</li>
+      </>
+    ) : (
+      <>
+        <li><strong>Choose {a.brand} {a.name}</strong> when {a.bestFor.toLowerCase()} and a {a.finish.toLowerCase()} finish match the job.</li>
+        <li><strong>Choose {b.brand} {b.name}</strong> when {b.bestFor.toLowerCase()} and a {b.finish.toLowerCase()} finish are the stronger fit.</li>
+      </>
+    )}
+    <li>Do not infer shade fit from the brand-listed count. Open each dossier to see the exact tested-shade limitation.</li>
+    <li>If a formula is retired or availability is unverified, treat the merchant section as historical or incomplete rather than a buying recommendation.</li>
+  </ul>
+
+  <div class="not-prose my-10 rounded-[1.25rem] border border-ink-900/15 bg-cream-100 p-6 md:p-8">
+    <p class="text-[9px] font-bold uppercase tracking-[0.16em] text-sun-700">Comparison verdict</p>
+    <p class="mt-3 font-display text-3xl leading-[1.05] text-ink-900 md:text-4xl">{comparison.verdict}</p>
+  </div>
+
+  <ComparisonMerchants comparison={comparison} a={a} b={b} />
+  <NewsletterSignup variant="compact" />
+
+  <h2>Continue with the underlying evidence</h2>
+  <ul>
+    <li><a href={a.reviewPath}>{a.brand} {a.name} dossier</a></li>
+    <li><a href={b.reviewPath}>{b.brand} {b.name} dossier</a></li>
+    <li><a href="/quiz/">Use the quiz to generate a three-product shortlist</a></li>
+  </ul>
+</Article>

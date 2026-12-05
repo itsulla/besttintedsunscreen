@@ -1,0 +1,8 @@
+---
+import ComparisonArticle from "../../components/ComparisonArticle.astro";
+import { getComparison } from "../../data/comparisons.ts";
+
+const comparison = getComparison("la-roche-posay-vs-live-tinted")!;
+---
+
+<ComparisonArticle comparison={comparison} omitBestFit />

@@ -1,17 +1,22 @@
 ---
 import Base from "../../layouts/Base.astro";
 import Schema from "../../components/Schema.astro";
-import AffiliateLink from "../../components/AffiliateLink.astro";
-import GlowOrb from "../../components/ui/GlowOrb.astro";
+import Breadcrumbs from "../../components/Breadcrumbs.astro";
 import Stars from "../../components/ui/Stars.astro";
-import Divider from "../../components/ui/Divider.astro";
-import { AFFILIATE } from "../../data/affiliate.ts";
-import { PRODUCTS } from "../../data/products.ts";
-import { reviewSchema } from "../../lib/schema.ts";
+import ReviewEvidence from "../../components/ReviewEvidence.astro";
+import CountryAvailability from "../../components/CountryAvailability.astro";
+import UpdateTracker from "../../components/UpdateTracker.astro";
+import CompareNext from "../../components/CompareNext.astro";
+import { relatedForReview } from "../../data/related.ts";
+import { getCatalogProduct } from "../../data/catalog.ts";
+import { getEvidence } from "../../data/evidence.ts";
+import { getOffers, getSchemaOffer } from "../../data/offers.ts";
+import { getPublishedProducts, getReviewRecord, isReviewSchemaEligible } from "../../data/reviews.ts";
+import { articleSchema, reviewSchema } from "../../lib/schema.ts";
 import type { Product } from "../../data/products.ts";
 
 export async function getStaticPaths() {
-  return PRODUCTS.map((p) => ({
+  return getPublishedProducts().map((p) => ({
     params: { slug: p.slug },
     props: { product: p },
   }));
@@ -20,316 +25,185 @@ export async function getStaticPaths() {
 interface Props {
   product: Product;
 }
-const { product: p } = Astro.props;
 
-const affiliateUrl = AFFILIATE[p.affiliateKey]?.amazon ?? "#";
-const _aff = AFFILIATE[p.affiliateKey] as Record<string, string>;
-const stylevanaUrl = _aff?.stylevana ?? null;
-const yesstyleUrl  = _aff?.yesstyle  ?? null;
-const hasAltLinks  = !!(stylevanaUrl || yesstyleUrl);
+const { product: p } = Astro.props;
+const catalog = getCatalogProduct(p.slug)!;
+const evidence = getEvidence(p.slug)!;
+const review = getReviewRecord(p.slug)!;
+const offers = getOffers(p.slug);
+const schemaOffer = getSchemaOffer(p.slug);
+const publishedProducts = getPublishedProducts();
+const displayIndex = publishedProducts.findIndex((product) => product.slug === p.slug) + 1;
+const nextProduct = publishedProducts[displayIndex % publishedProducts.length];
 
 const title = `${p.brand} ${p.name} Review — Is It Worth It?`;
 const description = `${p.tagline}. ${p.notes} SPF: ${p.spf}. Finish: ${p.finish}. Best for ${p.best}.`;
 
-const schemaData = reviewSchema({
-  productName: `${p.brand} ${p.name}`,
-  brand: p.brand,
-  image: p.image ?? "",
-  description: p.notes,
-  rating: p.rating,
-  reviewBody: p.notes,
-  datePublished: "2026-04-01",
-  url: `/reviews/${p.slug}/`,
-  offers: {
-    price: p.price,
-    url: affiliateUrl,
-  },
-});
+const schemaData = isReviewSchemaEligible(review)
+  ? reviewSchema({
+      productName: `${p.brand} ${p.name}`,
+      brand: p.brand,
+      image: p.image ?? "",
+      description: p.notes,
+      rating: review.editorialRating!,
+      reviewBody: review.verdict,
+      datePublished: review.datePublished,
+      url: `/reviews/${p.slug}/`,
+      ...(schemaOffer && { offers: {
+        price: schemaOffer.price!,
+        priceCurrency: schemaOffer.currency,
+        availability: "https://schema.org/InStock",
+        url: schemaOffer.url,
+      } }),
+    })
+  : articleSchema({
+      headline: title,
+      description,
+      image: p.image ?? "",
+      url: `/reviews/${p.slug}/`,
+      datePublished: review.datePublished,
+      dateModified: review.dateModified,
+      articleSection: "Product dossier",
+    });
 ---
 
 <Base title={title} description={description}>
-  <Schema data={[schemaData]} />
+  <Schema data={schemaData} />
+  <Breadcrumbs items={[{ name: "Reviews", path: "/reviews/" }, { name: `${p.brand} ${p.name}`, path: `/reviews/${p.slug}/` }]} />
 
-  <div class="relative min-h-screen overflow-x-hidden" style="background:#FFF8F1;color:#2A1A10">
+  <div class="mx-auto mt-5 max-w-page border-y border-ink-900/15 px-5 py-3 text-[10px] font-semibold leading-relaxed text-ink-500 md:px-8">
+    {review.kind === "editorial_wear_test" ? "Controlled editorial wear test." : "Evidence-labeled community dossier; a controlled editorial wear test is not yet on file."} Retailer links may earn us a commission at no extra cost to you. <a href="/disclosure/" class="underline underline-offset-4 hover:text-sun-700">How our affiliate model works</a>.
+  </div>
 
-    <!-- Background orbs -->
-    <GlowOrb size={900} color="#E8B088" opacity={0.28} class="top-0 right-0" style="transform:translate(30%,-30%)" />
-    <GlowOrb size={600} color="#D4A15E" opacity={0.18} class="top-[60%] left-0" style="transform:translate(-40%,0)" />
+  {catalog.releaseStatus === "retired" && (
+    <div class="mx-auto mt-4 max-w-page rounded-xl border border-sun-600/30 bg-sun-50 px-5 py-4 text-sm leading-relaxed text-ink-700 md:px-8">
+      <strong class="text-ink-900">Historical formula:</strong> this exact product is retired or replaced. The dossier remains available so older searches, bottles, and comparisons do not lose their formula history.
+    </div>
+  )}
 
-    <div class="relative z-10">
-
-      <!-- ─── HERO ─────────────────────────────────────────────────────────── -->
-      <section class="px-6 md:px-16 pt-6 pb-20 grid md:grid-cols-5 gap-10 md:gap-12 max-w-glow mx-auto">
-
-        <!-- Left col (3): hero image + glow + product photo -->
-        <div class="md:col-span-3 flex items-center justify-center relative min-h-[400px] md:min-h-[700px] order-2 md:order-1">
-          <!-- Radial glow backdrop -->
-          <div
-            class="absolute inset-0 flex items-center justify-center pointer-events-none"
-          >
-            <div
-              class="w-[340px] md:w-[520px] h-[340px] md:h-[520px] rounded-full"
-              style="background:radial-gradient(circle,#E8B08866 0%,transparent 65%)"
-            ></div>
-          </div>
-
-          <!-- Swatch hero image -->
-          <img
-            src="/hero-swatch.png"
-            alt="Golden-hour sunscreen swatch"
-            class="relative rounded-[28px] object-cover w-full"
-            style="max-height:640px;box-shadow:0 40px 80px -20px #2A1A1022"
-            loading="eager"
-          />
-
-          <!-- Product image overlaid -->
-          {p.image && (
-            <img
-              src={p.image}
-              alt={`${p.brand} ${p.name}`}
-              class="absolute right-0 bottom-10 w-24 md:w-40 h-36 md:h-64 object-contain"
-              loading="eager"
-            />
-          )}
+  <article>
+    <header class="mx-auto grid max-w-page gap-8 px-5 py-10 md:grid-cols-12 md:px-8 md:py-16">
+      <div class="relative min-h-[480px] overflow-hidden rounded-[2rem] md:col-span-7 md:min-h-[720px]" style={`background:${p.color}`}>
+        <div class="absolute inset-x-6 top-6 z-20 flex justify-between text-[10px] font-bold uppercase tracking-[0.16em] text-ink-900">
+          <span>{review.kind === "editorial_wear_test" ? "Wear-test review" : "Community dossier"} / 2026</span>
+          <span>{p.origin}</span>
         </div>
-
-        <!-- Right col (2): product info -->
-        <div class="md:col-span-2 flex flex-col justify-center order-1 md:order-2 pt-4 md:pt-0">
-          <!-- Eyebrow -->
-          <p class="text-[11px] tracking-[0.4em] uppercase font-semibold mb-4" style="color:#D4A15E">
-            Editor's Pick · Spring 2026
-          </p>
-
-          <!-- Brand -->
-          <p class="text-sm tracking-[0.25em] uppercase mb-2" style="color:#A07860">{p.brand}</p>
-
-          <!-- Product name headline -->
-          <h1 class="font-dmserif font-normal leading-[0.9] mb-6" style="font-size:clamp(48px,6vw,72px)">
-            {p.name.split(":")[0]}{p.name.includes(":") && ":"}<br />
-            {p.name.includes(":") && (
-              <span class="italic" style="color:#D89680">{p.name.split(":")[1]?.trim()}.</span>
-            )}
-            {!p.name.includes(":") && "."}
-          </h1>
-
-          <!-- Stars + count -->
-          <div class="flex items-center gap-3 mb-6">
-            <Stars rating={p.rating} color="#D4A15E" size={18} />
-            <span class="text-sm" style="color:#A07860">{p.rating} · {p.reviews}</span>
-          </div>
-
-          <!-- Notes -->
-          <p class="text-lg leading-relaxed mb-8" style="color:#2A1A10">{p.notes}</p>
-
-          <!-- Spec rows -->
-          <div class="space-y-0 mb-8 text-sm">
-            {[["Protection", p.spf], ["Finish", p.finish], ["Best for", p.best]].map(([k, v]) => (
-              <div class="flex justify-between py-3" style="border-bottom:1px solid #E8B08844">
-                <span style="color:#A07860">{k}</span>
-                <span style="color:#2A1A10;font-weight:500">{v}</span>
-              </div>
-            ))}
-          </div>
-
-          <!-- Price + CTA -->
-          <div class="flex items-center gap-4">
-            <span class="font-dmserif font-normal" style="font-size:48px;color:#2A1A10;line-height:1">
-              {p.price}
-            </span>
-            <AffiliateLink
-              href={affiliateUrl}
-              class="flex-1 py-4 rounded-full text-xs tracking-[0.3em] uppercase font-medium text-center transition-opacity hover:opacity-80"
-              style="background:#2A1A10;color:#FFF8F1"
-            >
-              Shop on Amazon →
-            </AffiliateLink>
-          </div>
-
-          <!-- Alt retailers (Stylevana / YesStyle) shown as inline text links -->
-          {hasAltLinks && (
-            <div class="mt-3 flex items-center gap-2 flex-wrap">
-              <span class="text-[10px] tracking-[0.2em] uppercase" style="color:#A07860">
-                Also on:
-              </span>
-              {stylevanaUrl && (
-                <AffiliateLink
-                  href={stylevanaUrl}
-                  class="text-xs font-medium underline transition-opacity hover:opacity-60"
-                  style="color:#D4A15E"
-                >
-                  Stylevana
-                </AffiliateLink>
-              )}
-              {stylevanaUrl && yesstyleUrl && (
-                <span style="color:#D4A15E;opacity:0.4">·</span>
-              )}
-              {yesstyleUrl && (
-                <AffiliateLink
-                  href={yesstyleUrl}
-                  class="text-xs font-medium underline transition-opacity hover:opacity-60"
-                  style="color:#D4A15E"
-                >
-                  YesStyle
-                </AffiliateLink>
-              )}
-            </div>
-          )}
+        <span class="absolute -right-4 top-6 font-display text-[17rem] leading-none tracking-[-0.1em] text-ink-900/[0.08] md:text-[24rem]" aria-hidden="true">{displayIndex}</span>
+        <div class="absolute left-1/2 top-[47%] h-[350px] w-[350px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-cream-50/50 md:h-[520px] md:w-[520px]"></div>
+        {p.image && (
+          <img src={p.image} alt={`${p.brand} ${p.name}`} width="480" height="620" loading="eager" class="absolute left-1/2 top-[48%] z-10 h-[360px] w-[250px] -translate-x-1/2 -translate-y-1/2 object-contain drop-shadow-2xl md:h-[530px] md:w-[360px]" />
+        )}
+        <div class="absolute inset-x-6 bottom-6 z-20 flex items-end justify-between border-t border-ink-900/20 pt-4 text-[10px] font-bold uppercase tracking-[0.14em] text-ink-900">
+          <span>Dossier 0{displayIndex} of {String(publishedProducts.length).padStart(2, "0")}</span><span>{p.spf}</span>
         </div>
-      </section>
-
-      <!-- ─── PROS / CONS ────────────────────────────────────────────────────── -->
-      <section class="px-6 md:px-16 py-16 grid md:grid-cols-2 gap-12 max-w-glow mx-auto" style="background:#FFF2E5">
-        <!-- What we love -->
-        <div>
-          <p class="text-[11px] tracking-[0.4em] uppercase font-semibold mb-6" style="color:#D89680">
-            What we love
-          </p>
-          <ul class="space-y-4">
-            {p.pros.map((pro) => (
-              <li class="font-dmserif font-normal text-2xl leading-snug">
-                <span style="color:#D4A15E;margin-right:12px">+</span>{pro}
-              </li>
-            ))}
-          </ul>
-        </div>
-
-        <!-- Worth knowing -->
-        <div>
-          <p class="text-[11px] tracking-[0.4em] uppercase font-semibold mb-6" style="color:#A07860">
-            Worth knowing
-          </p>
-          <ul class="space-y-4">
-            {p.cons.map((con) => (
-              <li class="font-dmserif font-normal text-2xl leading-snug">
-                <span style="color:#E8B088;margin-right:12px">−</span>{con}
-              </li>
-            ))}
-          </ul>
-        </div>
-      </section>
-
-      <!-- ─── WHAT SHOPPERS SAY ────────────────────────────────────────────── -->
-      {(p.quotePositive || p.quoteCritical) && (
-        <section class="px-6 md:px-16 py-16 max-w-glow mx-auto">
-          <p class="text-[11px] tracking-[0.4em] uppercase font-semibold mb-10 text-center" style="color:#D4A15E">
-            Real shoppers say
-          </p>
-          <div class="grid md:grid-cols-2 gap-8">
-
-            {p.quotePositive && (
-              <div class="rounded-[20px] p-8" style="background:#FFF2E5;border:1px solid #E8B08833">
-                <!-- Star row -->
-                <div class="flex items-center gap-1 mb-4">
-                  {Array.from({ length: p.quotePositive.stars }).map(() => (
-                    <svg width="14" height="14" viewBox="0 0 24 24">
-                      <path d="M12 2 L15 9 L22 9.5 L17 14.5 L18.5 22 L12 18 L5.5 22 L7 14.5 L2 9.5 L9 9 Z" fill="#D4A15E" stroke="#D4A15E" stroke-width="1" />
-                    </svg>
-                  ))}
-                </div>
-                <blockquote class="text-base leading-relaxed mb-6" style="color:#2A1A10">
-                  &ldquo;{p.quotePositive.text}&rdquo;
-                </blockquote>
-                <footer class="text-xs tracking-[0.2em] uppercase" style="color:#A07860">
-                  — {p.quotePositive.reviewer} · {p.quotePositive.context} · {p.quotePositive.source}
-                </footer>
-              </div>
-            )}
-
-            {p.quoteCritical && (
-              <div class="rounded-[20px] p-8" style="background:#FFF8F1;border:1px solid #E8B08833">
-                <!-- Star row -->
-                <div class="flex items-center gap-1 mb-4">
-                  {Array.from({ length: p.quoteCritical.stars }).map(() => (
-                    <svg width="14" height="14" viewBox="0 0 24 24">
-                      <path d="M12 2 L15 9 L22 9.5 L17 14.5 L18.5 22 L12 18 L5.5 22 L7 14.5 L2 9.5 L9 9 Z" fill="#D4A15E" stroke="#D4A15E" stroke-width="1" />
-                    </svg>
-                  ))}
-                  {Array.from({ length: 5 - p.quoteCritical.stars }).map(() => (
-                    <svg width="14" height="14" viewBox="0 0 24 24">
-                      <path d="M12 2 L15 9 L22 9.5 L17 14.5 L18.5 22 L12 18 L5.5 22 L7 14.5 L2 9.5 L9 9 Z" fill="none" stroke="#D4A15E" stroke-width="1" />
-                    </svg>
-                  ))}
-                </div>
-                <blockquote class="text-base leading-relaxed mb-6" style="color:#2A1A10">
-                  &ldquo;{p.quoteCritical.text}&rdquo;
-                </blockquote>
-                <footer class="text-xs tracking-[0.2em] uppercase" style="color:#A07860">
-                  — {p.quoteCritical.reviewer} · {p.quoteCritical.context} · {p.quoteCritical.source}
-                </footer>
-              </div>
-            )}
-
-          </div>
-        </section>
-      )}
-
-      <!-- ─── VERDICT ────────────────────────────────────────────────────────── -->
-      <section class="px-6 md:px-16 py-20 text-center max-w-glow mx-auto">
-        <p class="text-[11px] tracking-[0.4em] uppercase font-semibold mb-4" style="color:#D4A15E">
-          The Verdict
-        </p>
-        <blockquote
-          class="font-dmserif font-normal italic max-w-3xl mx-auto leading-tight"
-          style="font-size:clamp(28px,4vw,48px)"
-        >
-          "{p.tagline}."
-        </blockquote>
-        <p class="mt-6 text-xs tracking-[0.3em] uppercase" style="color:#A07860">
-          — {p.best} · {p.origin}
-        </p>
-
-        <div class="mt-10 flex flex-col items-center gap-3">
-          <AffiliateLink
-            href={affiliateUrl}
-            class="inline-block px-10 py-4 rounded-full text-xs tracking-[0.3em] uppercase font-medium transition-opacity hover:opacity-80"
-            style="background:#2A1A10;color:#FFF8F1"
-          >
-            Shop {p.price} on Amazon →
-          </AffiliateLink>
-          {hasAltLinks && (
-            <div class="flex items-center gap-2 flex-wrap justify-center">
-              <span class="text-[10px] tracking-[0.2em] uppercase" style="color:#A07860">
-                Also on:
-              </span>
-              {stylevanaUrl && (
-                <AffiliateLink
-                  href={stylevanaUrl}
-                  class="text-xs font-medium underline transition-opacity hover:opacity-60"
-                  style="color:#D4A15E"
-                >
-                  Stylevana
-                </AffiliateLink>
-              )}
-              {stylevanaUrl && yesstyleUrl && (
-                <span style="color:#D4A15E;opacity:0.4">·</span>
-              )}
-              {yesstyleUrl && (
-                <AffiliateLink
-                  href={yesstyleUrl}
-                  class="text-xs font-medium underline transition-opacity hover:opacity-60"
-                  style="color:#D4A15E"
-                >
-                  YesStyle
-                </AffiliateLink>
-              )}
-            </div>
-          )}
-        </div>
-      </section>
-
-      <Divider color="#E8B088" class="max-w-5xl mx-auto px-6 md:px-16" />
-
-      <!-- ─── NAV BACK ────────────────────────────────────────────────────────── -->
-      <div class="text-center py-12">
-        <a
-          href="/#ranking"
-          class="text-xs tracking-[0.3em] uppercase font-medium transition-opacity hover:opacity-60"
-          style="color:#A07860"
-        >
-          ← Back to the full ranking
-        </a>
       </div>
 
-    </div>
-  </div>
+      <div class="flex flex-col justify-center md:col-span-5 md:pl-5 lg:pl-10">
+        <p class="eyebrow mb-6">{p.tagline} · Evidence status: {evidence.status.replaceAll("_", " ")}</p>
+        <p class="text-[11px] font-bold uppercase tracking-[0.16em] text-ink-500">{p.brand}</p>
+        <h1 class="display-title mt-3 text-[clamp(4rem,7vw,7.4rem)] text-ink-900">{p.name}</h1>
+        <p class="mt-7 text-base leading-relaxed text-ink-600 md:text-lg">{p.notes}</p>
+
+        <div class="mt-7 flex flex-wrap items-center gap-3 border-y border-ink-900/15 py-4 text-xs text-ink-500">
+          <Stars rating={p.rating} color="#E54728" size={15} />
+          <strong class="text-ink-900">{p.rating}/5</strong>
+          <span>from {p.reviews} attributed community ratings</span>
+        </div>
+
+        <dl class="mt-7 divide-y divide-ink-900/15 border-t border-ink-900/15 text-sm">
+          {[["Protection", p.spf], ["Finish", p.finish], ["Best for", p.best], ["Origin", p.origin]].map(([term, value]) => (
+            <div class="flex justify-between gap-5 py-3.5">
+              <dt class="text-ink-500">{term}</dt><dd class="text-right font-semibold text-ink-900">{value}</dd>
+            </div>
+          ))}
+        </dl>
+
+        <div class="mt-8 flex items-center gap-4">
+          <span class="font-display text-5xl tracking-[-0.05em] text-ink-900">{p.price}</span>
+          <a href="#availability" class="inline-flex min-h-12 flex-1 items-center justify-center rounded-full bg-ink-900 px-5 text-center text-[10px] font-bold uppercase tracking-[0.14em] text-cream-50 transition-colors hover:bg-sun-700">See market options ↓</a>
+        </div>
+        <p class="mt-4 text-xs leading-relaxed text-ink-500">Merchant links now sit after the evidence and verdict. Availability is labeled by market and check date.</p>
+      </div>
+    </header>
+
+    <ReviewEvidence catalog={catalog} evidence={evidence} review={review} />
+
+    <section class="border-y border-ink-900/15 bg-cream-50">
+      <div class="mx-auto grid max-w-page md:grid-cols-2">
+        <div class="px-5 py-12 md:border-r md:border-ink-900/15 md:px-12 md:py-16">
+          <p class="eyebrow mb-7">What earns its place</p>
+          <h2 class="font-display text-5xl leading-[0.9] tracking-[-0.045em] text-ink-900">What we love.</h2>
+          <ul class="mt-9 border-t border-ink-900/15">
+            {p.pros.map((pro, i) => (
+              <li class="grid grid-cols-[2rem_1fr] gap-3 border-b border-ink-900/15 py-4 text-sm leading-relaxed text-ink-700">
+                <span class="font-display text-xl text-sun-600">0{i + 1}</span><span>{pro}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+        <div class="px-5 py-12 md:px-12 md:py-16">
+          <p class="eyebrow mb-7 !text-ink-500">The trade-offs</p>
+          <h2 class="font-display text-5xl leading-[0.9] tracking-[-0.045em] text-ink-900">Worth knowing.</h2>
+          <ul class="mt-9 border-t border-ink-900/15">
+            {p.cons.map((con, i) => (
+              <li class="grid grid-cols-[2rem_1fr] gap-3 border-b border-ink-900/15 py-4 text-sm leading-relaxed text-ink-700">
+                <span class="font-display text-xl text-ink-400">0{i + 1}</span><span>{con}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    {(p.quotePositive || p.quoteCritical) && (
+      <section class="mx-auto max-w-page px-5 py-20 md:px-8 md:py-28">
+        <div class="grid gap-8 md:grid-cols-12 md:items-end">
+          <div class="md:col-span-7">
+            <p class="eyebrow mb-6">Community reality check</p>
+            <h2 class="display-title text-[clamp(3.8rem,7vw,7rem)] text-ink-900">What shoppers<br /><em class="text-sun-600">noticed.</em></h2>
+          </div>
+          <p class="text-sm leading-relaxed text-ink-500 md:col-span-4 md:col-start-9">One enthusiastic take and one critical take, so the consensus never reads cleaner than it really is.</p>
+        </div>
+        <div class="mt-12 grid gap-5 md:grid-cols-2">
+          {p.quotePositive && (
+            <figure class="flex flex-col justify-between rounded-[1.75rem] bg-ink-900 p-7 text-cream-50 md:p-10">
+              <blockquote class="font-display text-3xl leading-[1.08] tracking-[-0.025em] md:text-4xl">“{p.quotePositive.text}”</blockquote>
+              <figcaption class="mt-10 border-t border-cream-50/20 pt-5 text-[10px] font-semibold uppercase tracking-[0.12em] text-cream-200/55">{p.quotePositive.reviewer} · {p.quotePositive.context} · {p.quotePositive.source}</figcaption>
+            </figure>
+          )}
+          {p.quoteCritical && (
+            <figure class="flex flex-col justify-between rounded-[1.75rem] border border-ink-900/15 bg-cream-50 p-7 md:p-10">
+              <blockquote class="font-display text-3xl leading-[1.08] tracking-[-0.025em] text-ink-900 md:text-4xl">“{p.quoteCritical.text}”</blockquote>
+              <figcaption class="mt-10 border-t border-ink-900/15 pt-5 text-[10px] font-semibold uppercase tracking-[0.12em] text-ink-500">{p.quoteCritical.reviewer} · {p.quoteCritical.context} · {p.quoteCritical.source}</figcaption>
+            </figure>
+          )}
+        </div>
+      </section>
+    )}
+
+    <UpdateTracker catalog={catalog} review={review} />
+
+    <section class="bg-sun-500 text-ink-900">
+      <div class="mx-auto grid max-w-page gap-10 px-5 py-20 md:grid-cols-12 md:px-8 md:py-24">
+        <div class="md:col-span-3"><p class="text-[10px] font-bold uppercase tracking-[0.2em]">The dossier verdict</p></div>
+        <div class="md:col-span-7">
+          <blockquote class="display-title text-[clamp(3.5rem,6vw,6.2rem)]">“{p.tagline}.”</blockquote>
+          <p class="mt-7 max-w-2xl text-sm leading-relaxed md:text-base">{p.notes}</p>
+        </div>
+        <div class="flex flex-col justify-end md:col-span-2">
+          <a href="#availability" class="inline-flex min-h-12 items-center justify-center rounded-full bg-ink-900 px-5 text-center text-[10px] font-bold uppercase tracking-[0.12em] text-cream-50 transition-colors hover:bg-ink-800">Compare merchants ↓</a>
+        </div>
+      </div>
+    </section>
+
+    <CountryAvailability productId={p.slug} offers={offers} />
+
+    <CompareNext links={relatedForReview(p.slug)} />
+
+    <a href={`/reviews/${nextProduct.slug}/`} class="group mx-auto mt-16 grid max-w-page gap-5 border-y border-ink-900/15 px-5 py-8 md:grid-cols-12 md:items-center md:px-8">
+      <span class="text-[10px] font-bold uppercase tracking-[0.16em] text-ink-500 md:col-span-2">Next review</span>
+      <span class="font-display text-3xl leading-[0.95] tracking-[-0.035em] text-ink-900 group-hover:text-sun-700 md:col-span-8 md:text-5xl">{nextProduct.brand} {nextProduct.name}</span>
+      <span class="interactive-arrow text-right text-2xl md:col-span-2" aria-hidden="true">↗</span>
+    </a>
+  </article>
 </Base>
