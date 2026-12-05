@@ -72,7 +72,7 @@ const schemaData = isReviewSchemaEligible(review)
   <Breadcrumbs items={[{ name: "Reviews", path: "/reviews/" }, { name: `${p.brand} ${p.name}`, path: `/reviews/${p.slug}/` }]} />
 
   <div class="mx-auto mt-5 max-w-page border-y border-ink-900/15 px-5 py-3 text-[10px] font-semibold leading-relaxed text-ink-500 md:px-8">
-    {review.kind === "editorial_wear_test" ? "Controlled editorial wear test." : "Evidence-labeled community dossier; a controlled editorial wear test is not yet on file."} Retailer links may earn us a commission at no extra cost to you. <a href="/disclosure/" class="underline underline-offset-4 hover:text-sun-700">How our affiliate model works</a>.
+    {review.kind === "editorial_wear_test" ? "Controlled editorial wear test." : "Evidence-labeled community dossier; a controlled editorial wear test is not yet on file."}
   </div>
 
   {catalog.releaseStatus === "retired" && (
