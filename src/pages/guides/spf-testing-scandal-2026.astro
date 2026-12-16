@@ -41,7 +41,7 @@ const articleData = articleSchema({
   />
 
   <p>
-    In early 2026, Australian consumer advocacy group <strong>CHOICE</strong> published
+    In June 2025, Australian consumer advocacy group <strong>CHOICE</strong> published
     the results of independent lab testing on 20 of the country's most popular SPF 50+
     sunscreens. The finding was alarming: <strong>16 of the 20 products failed to deliver
     the SPF level printed on their label</strong>.
@@ -74,18 +74,55 @@ const articleData = articleSchema({
     </p>
   </div>
 
+  <div class="not-prose my-6 rounded-xl border border-ink-900/10 bg-white p-5">
+    <div class="flex flex-wrap items-baseline justify-between gap-2 mb-3">
+      <div class="text-[11px] font-semibold uppercase tracking-wider text-sun-700">
+        US mineral tinted options (not included in CHOICE&apos;s Australian test)
+      </div>
+      <span class="text-[11px] text-ink-500">
+        As an Amazon Associate, Best Tinted Sunscreen earns from qualifying purchases.
+      </span>
+    </div>
+    <p class="text-xs text-ink-600 mt-0 mb-3">
+      Note: Neither US SKU below was tested by CHOICE (CHOICE tested Australia&apos;s La Roche-Posay Anthelios Wet Skin SPF 50+, a different formula). Being outside the test scope is not the same as passing CHOICE testing.
+    </p>
+    <div class="grid md:grid-cols-2 gap-3">
+      <div class="flex flex-col justify-between gap-3 rounded-lg bg-cream-100 p-4 border border-sun-200/40">
+        <div>
+          <div class="font-display text-base font-bold text-ink-900">EltaMD UV Clear Tinted SPF 46</div>
+          <p class="text-xs text-ink-600 mt-1 mb-0">Dermatologist-dispensed US zinc-oxide formula; not part of CHOICE&apos;s Australian test panel.</p>
+        </div>
+        <AffiliateButton
+          href={AFFILIATE.eltaMDClear.amazon}
+          label="Check EltaMD on Amazon"
+          size="sm"
+        />
+      </div>
+      <div class="flex flex-col justify-between gap-3 rounded-lg bg-cream-100 p-4 border border-sun-200/40">
+        <div>
+          <div class="font-display text-base font-bold text-ink-900">La Roche-Posay Anthelios Mineral Tinted SPF 50</div>
+          <p class="text-xs text-ink-600 mt-1 mb-0">US mineral tinted formula (distinct from the Australian Anthelios Wet Skin SKU tested by CHOICE).</p>
+        </div>
+        <AffiliateButton
+          href={AFFILIATE.lrpAnthelios.amazon}
+          label="Check La Roche-Posay on Amazon"
+          size="sm"
+        />
+      </div>
+    </div>
+  </div>
+
   <h2>What CHOICE actually tested — and how</h2>
   <p>
-    CHOICE sent all 20 products to an independent, accredited laboratory for in-vitro
-    SPF testing. In-vitro testing measures how much UV light a sunscreen film actually
-    blocks at the concentration recommended on the label.
+    CHOICE commissioned an independent, accredited laboratory to test all 20 Australian
+    SPF 50+ sunscreens on human volunteers using the standard ISO 24444 in-vivo SPF
+    protocol (the same human-skin methodology regulators require for SPF labeling).
   </p>
   <p>
-    The testing methodology matters here. Most brands test sunscreen SPF using
-    in-vivo testing (on human volunteers' skin) under controlled conditions,
-    with testers applying a specific amount of product. The problem: in-vivo tests
-    are conducted by labs hired by the brand itself. That's not fraud by default —
-    but it creates obvious pressure for favorable results.
+    The oversight gap matters here. Under normal market rules, brands hire and pay
+    testing labs themselves and self-report the resulting SPF value. Independent
+    repeat testing by a consumer group without commercial ties removes that incentive
+    and exposes real-world batch and testing discrepancies.
   </p>
   <p>
     When CHOICE tested the same products at an independent lab, the gap became

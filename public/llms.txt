@@ -1,0 +1,15 @@
+# Best Tinted Sunscreen
+
+> Independent, evidence-led reviews and comparisons of tinted mineral and chemical sunscreens across skin tones and skin types.
+
+## Editorial Scope
+- Focus: daily-wear tinted sunscreens (SPF 30–50+), no-white-cast testing criteria, UV filter analysis, and SPF regulatory updates.
+- Affiliate disclosure: reader-supported via tagged affiliate links; rankings are independent and not paid placements.
+
+## Key Pages
+- [Home & Rankings](https://besttintedsunscreen.com/): Tinted mineral and chemical sunscreen rankings
+- [SPF Testing Scandal (2026)](https://besttintedsunscreen.com/guides/spf-testing-scandal-2026/): Breakdown of CHOICE's June 2025 SPF testing findings
+- [No White Cast Guide](https://besttintedsunscreen.com/guides/what-is-no-white-cast-sunscreen/): How tinted iron-oxide formulas avoid white cast
+- [EltaMD UV Clear Tinted Review](https://besttintedsunscreen.com/reviews/eltamd-uv-clear-tinted-spf-46/): Detailed review of EltaMD UV Clear Tinted SPF 46
+- [La Roche-Posay Anthelios Tinted Review](https://besttintedsunscreen.com/reviews/la-roche-posay-anthelios-mineral-tinted/): Detailed review of Anthelios Mineral Tinted SPF 50
+- [Sitemap](https://besttintedsunscreen.com/sitemap-index.xml): Complete XML sitemap index
